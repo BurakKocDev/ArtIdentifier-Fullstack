@@ -11,9 +11,9 @@ import os
 print("Model ve yardımcı dosyalar yükleniyor...")
 # Model
 try:
-    model = load_model("art_identifier_model.h5")
+    model = load_model("art_identifier_model.keras")
 except Exception as e:
-    print(f"HATA: 'art_identifier_model.h5' yüklenemedi. Dosya mevcut mu? Hata: {e}")
+    print(f"HATA: 'art_identifier_model.keras' yüklenemedi. Dosya mevcut mu? Hata: {e}")
     exit()
 
 # Sanatçı (Artist) Anahtarı
@@ -95,15 +95,23 @@ def predict_art(image_path):
         predicted_genres.append(f"{genre_name} (düşük güven)")
 
     # f. CSV'den ekstra bilgileri çek
-    artist_info = metadata_df[metadata_df['name'] == predicted_artist_name].iloc[0]
+    matches = metadata_df[metadata_df['name'] == predicted_artist_name]
+    if matches.empty:
+        years, nationality, bio_summary = "Bilinmiyor", "Bilinmiyor", "Ek bilgi yok."
+    else:
+        artist_info = matches.iloc[0]
+        years = artist_info['years']
+        nationality = artist_info['nationality']
+        bio = str(artist_info['bio']) if pd.notna(artist_info['bio']) else ""
+        bio_summary = bio.split('.')[0] + "." if bio else "Bilgi yok."
 
     # g. Sonuçları yazdır
     print("\n--- TAHMİN SONUÇLARI ---")
     print(f"Sanatçı: {predicted_artist_name} (%{artist_confidence*100:.2f} güvenle)")
     print(f"Akım(lar): {', '.join(predicted_genres)}")
-    print(f"Dönem: {artist_info['years']}")
-    print(f"Milliyet: {artist_info['nationality']}")
-    print(f"Biyografi (Özet): {artist_info['bio'].split('.')[0]}.")
+    print(f"Dönem: {years}")
+    print(f"Milliyet: {nationality}")
+    print(f"Biyografi (Özet): {bio_summary}")
     print("-------------------------\n")
 
 

@@ -12,6 +12,7 @@ from PIL import Image
 
 # FastAPI kütüphanelerini import et
 from fastapi import FastAPI, UploadFile, File
+from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 # --- 1. GLOBAL DEĞİŞKENLER VE MODEL YÜKLEME ---
@@ -39,7 +40,7 @@ async def lifespan(app: FastAPI):
         print("OK: 'artists.csv' yüklendi.")
     except FileNotFoundError as e:
         print(f"HATA: Gerekli .pkl veya .csv dosyası bulunamadı. {e}")
-        exit()
+        raise RuntimeError(f"Gerekli dosya bulunamadı: {e}") from e
         
     # 2. Modeli .keras formatında yükle
     print("Model (art_identifier_model.keras) yükleniyor...")
@@ -50,7 +51,7 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"KRİTİK HATA: 'art_identifier_model.keras' modeli yüklenemedi. Hata: {e}")
         print(f"ÇÖZÜM: 'train_model.py' script'ini ({os.getenv('CONDA_DEFAULT_ENV')}) ortamında yeniden çalıştırmanız gerekebilir.")
-        exit()
+        raise RuntimeError(f"Model yüklenemedi: {e}") from e
 
     print("--- API Başarıyla Yüklendi ve Hazır! ---")
     yield
@@ -90,16 +91,26 @@ def process_and_predict(pil_image):
             genre_name = genre_columns[best_genre_index].replace('genre_', '')
             predicted_genres.append(f"{genre_name} (düşük güven)")
 
-        artist_info = metadata_df[metadata_df['name'] == predicted_artist_name].iloc[0]
+        matches = metadata_df[metadata_df['name'] == predicted_artist_name]
+        if matches.empty:
+            artist_years = "Bilinmiyor"
+            artist_nationality = "Bilinmiyor"
+            artist_bio_summary = "Bu sanatçı için ek bilgi bulunamadı."
+        else:
+            artist_info = matches.iloc[0]
+            artist_years = str(artist_info['years'])
+            artist_nationality = str(artist_info['nationality'])
+            bio = str(artist_info['bio']) if pd.notna(artist_info['bio']) else ""
+            artist_bio_summary = bio.split('.')[0] + "." if bio else "Bilgi yok."
         
         return {
             "status": "success",
             "predicted_artist": predicted_artist_name,
             "artist_confidence": artist_confidence,
             "predicted_genres": predicted_genres,
-            "artist_years": str(artist_info['years']),
-            "artist_nationality": str(artist_info['nationality']),
-            "artist_bio_summary": str(artist_info['bio'].split('.')[0] + ".")
+            "artist_years": artist_years,
+            "artist_nationality": artist_nationality,
+            "artist_bio_summary": artist_bio_summary
         }
     except Exception as e:
         print(f"Tahmin sırasında hata: {e}")
@@ -107,7 +118,15 @@ def process_and_predict(pil_image):
 
 
 # --- 3. API ENDPOINT'LERİ ---
-app = FastAPI(lifespan=lifespan) 
+app = FastAPI(lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def read_root():

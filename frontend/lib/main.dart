@@ -250,13 +250,13 @@ class _ArtIdentifierHomeState extends State<ArtIdentifierHome> {
                                   color: Theme.of(context)
                                       .colorScheme
                                       .primary
-                                      .withOpacity(0.3),
+                                      .withValues(alpha: 0.3),
                                   blurRadius: 20,
                                   spreadRadius: 4,
                                 ),
                               ],
                         border: Border.all(
-                          color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
                           width: 2,
                         ),
                         color: Theme.of(context).colorScheme.surface,
@@ -269,13 +269,13 @@ class _ArtIdentifierHomeState extends State<ArtIdentifierHome> {
                                   Icon(
                                     Icons.image_outlined,
                                     size: 60,
-                                    color: Theme.of(context).colorScheme.secondary.withOpacity(0.5),
+                                    color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.5),
                                   ),
                                   const SizedBox(height: 16),
                                   Text(
                                     'Resim seçin',
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.secondary.withOpacity(0.7),
+                                      color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.7),
                                       fontSize: 14,
                                     ),
                                   ),
@@ -321,7 +321,7 @@ class _ArtIdentifierHomeState extends State<ArtIdentifierHome> {
                         padding: const EdgeInsets.all(16.0),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
-                          color: Colors.red.withOpacity(0.15),
+                          color: Colors.red.withValues(alpha: 0.15),
                         ),
                         child: Row(
                           children: [
@@ -445,7 +445,7 @@ class _ArtIdentifierHomeState extends State<ArtIdentifierHome> {
   Widget _buildResultCard(Map<String, dynamic> result) {
     if (result['status'] != 'success') {
       return Card(
-        color: Colors.red.withOpacity(0.2),
+        color: Colors.red.withValues(alpha: 0.2),
         child: Padding(
           padding: const EdgeInsets.all(20.0),
           child: Text(
@@ -457,7 +457,7 @@ class _ArtIdentifierHomeState extends State<ArtIdentifierHome> {
       );
     }
     String artist = result['predicted_artist'] ?? 'Bilinmiyor';
-    double confidence = result['artist_confidence'] ?? 0.0;
+    double confidence = (result['artist_confidence'] as num?)?.toDouble() ?? 0.0;
     List<dynamic> genres = result['predicted_genres'] ?? [];
     String bio = result['artist_bio_summary'] ?? 'Bilgi yok.';
     String years = result['artist_years'] ?? '...';
@@ -489,7 +489,7 @@ class _ArtIdentifierHomeState extends State<ArtIdentifierHome> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
@@ -514,10 +514,10 @@ class _ArtIdentifierHomeState extends State<ArtIdentifierHome> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
-                  color: confidenceColor.withOpacity(0.15),
+                  color: confidenceColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: confidenceColor.withOpacity(0.3),
+                    color: confidenceColor.withValues(alpha: 0.3),
                     width: 1.5,
                   ),
                 ),
@@ -564,10 +564,10 @@ class _ArtIdentifierHomeState extends State<ArtIdentifierHome> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -577,7 +577,7 @@ class _ArtIdentifierHomeState extends State<ArtIdentifierHome> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(

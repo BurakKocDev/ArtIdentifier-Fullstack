@@ -14,7 +14,10 @@ print(f"Yüklendi: {len(master_df)} resim bilgisi.")
 # 2. 'Genre' Sütununu Multi-Label için Hazırlama
 # 'Impressionism,Post-Impressionism' gibi girdileri ['Impressionism', 'Post-Impressionism'] listesine dönüştür.
 # str.split(',') fonksiyonu bunu bizim için yapar.
-master_df['genre_list'] = master_df['genre'].str.split(',')
+# Virgülle ayır ve boşlukları temizle (örn: "Impressionism, Post-Impressionism")
+master_df['genre_list'] = master_df['genre'].str.split(',').apply(
+    lambda genres: [g.strip() for g in genres] if isinstance(genres, list) else []
+)
 
 print("\n--- 'Genre' sütunu listelere bölündü (ilk 5) ---")
 print(master_df[['genre', 'genre_list']].head())
