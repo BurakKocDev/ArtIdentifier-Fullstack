@@ -1,90 +1,127 @@
-Akıllı Müze Rehberi - Uçtan Uca Sanat Eseri Tanıma Projesi
+<div align="center">
 
-Python (TensorFlow/FastAPI) ve Flutter kullanılarak geliştirilmiş, bir sanat eseri fotoğrafından sanatçısını, sanat akımını ve eser hakkındaki detaylı bilgileri tanıyan uçtan uca bir mobil uygulama projesi.
+# ArtIdentifier Fullstack
 
-Bu proje, "ince detaylı sınıflandırma" (fine-grained classification) ve "çok görevli/çok etiketli" (multi-task/multi-label) öğrenme tekniklerini kullanarak karmaşık bir yapay zeka modelini bir mobil API aracılığıyla sunar.
+### Sanat eseri görsellerinden sanatçı ve sanat akımı tahmini yapan Flutter + FastAPI prototipi
 
-🏛️ Proje Mimarisi
+Türkçe · [English](README.en.md)
 
-Sistem 3 ana bileşenden oluşur:
+![Flutter](https://img.shields.io/badge/Flutter-Mobile-02569B?logo=flutter&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-EfficientNetB3-FF6F00?logo=tensorflow&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 
-AI Modeli (Python/TensorFlow): EfficientNetB3 mimarisi kullanılarak, 50 farklı sanatçı ve 24 farklı sanat akımını aynı anda tahmin etmek üzere eğitilmiş bir "Multi-Task" (Çok Görevli) ve "Multi-Label" (Çok Etiketli) model.
+</div>
 
-Backend (Python/FastAPI): Eğitilmiş .keras modelini sarmalayan ve /predict adında bir endpoint üzerinden sunan bir web sunucusu. Gelen resmi işler, tahmini yapar ve artists.csv dosyasından biyografik bilgileri çekerek zengin bir JSON yanıtı döndürür.
+---
 
-Frontend (Flutter/Dart): Kullanıcının kamerasını veya galerisini kullanarak fotoğraf çekmesini/seçmesini sağlayan, bu fotoğrafı FastAPI sunucusuna gönderen ve gelen JSON yanıtını kullanıcı dostu bir sonuç kartı olarak gösteren bir mobil uygulama.
+## Proje Özeti
 
-💻 Kullanılan Teknolojiler
+ArtIdentifier Fullstack, kullanıcının kamera veya galeriden seçtiği bir sanat eseri görselini FastAPI servisine göndererek sanatçı ve sanat akımı tahmini yapmayı amaçlayan uçtan uca bir mobil uygulama prototipidir.
 
-Backend (Yapay Zeka & API):
+Proje üç bölümden oluşur:
 
-Python 3.11
+- **TensorFlow modeli:** EfficientNetB3 tabanlı çok görevli sınıflandırma
+- **FastAPI backend:** Görüntü kabul eden `/predict` endpoint'i
+- **Flutter frontend:** Kamera, galeri, analiz ve sonuç ekranları
 
-TensorFlow (Keras 3)
+---
 
-Pandas & Scikit-learn (Veri İşleme)
+## Uygulama Görünümü
 
-FastAPI & Uvicorn (Web Sunucusu)
+| Ana ekran | Seçilen eser | Analiz durumu |
+|---|---|---|
+| ![](docs/assets/artidentifier/home-screen.png) | ![](docs/assets/artidentifier/selected-artwork.png) | ![](docs/assets/artidentifier/analysis-loading.png) |
 
-Frontend (Mobil Uygulama):
+---
 
-Flutter
+## Teknik Yapı
 
-Dart
+```mermaid
+flowchart LR
+    A[Flutter Mobil Uygulama] --> B[FastAPI /predict]
+    B --> C[EfficientNetB3 Modeli]
+    C --> D[Sanatçı Tahmini]
+    C --> E[Sanat Akımı Tahmini]
+    B --> F[artists.csv Metadata]
+    F --> G[Biyografi ve Sanatçı Bilgisi]
+```
 
-http (API iletişimi)
+---
 
-image_picker (Kamera/Galeri erişimi)
+## Kullanılan Teknolojiler
 
-🚀 Nasıl Çalıştırılır
+- Flutter
+- Dart
+- Python
+- FastAPI
+- TensorFlow / Keras
+- EfficientNetB3
+- Pandas
+- scikit-learn
+- Pillow
 
-Bu proje, bir "monorepo" yapısındadır. backend ve frontend klasörleri ayrı ayrı çalıştırılmalıdır.
+---
 
-1. Backend (FastAPI Sunucusu)
+## Çalıştırma
 
-Proje ana dizininden backend klasörüne gidin:
+### Flutter uygulaması
 
-cd backend
-
-
-ÖNEMLİ: Model Dosyası
-Eğitilmiş model dosyası (art_identifier_model.keras) 136MB+ boyutu nedeniyle bu repository'ye dahil edilmemiştir. API'nin çalışması için orijinal Kaggle veri setini indirip modeli yeniden eğitmeniz gerekmektedir.
-
-Gerekli kütüphaneleri kurun (Yeni bir Conda ortamı önerilir):
-
-# (conda create -n art_project python=3.11)
-# (conda activate art_project)
-# conda install -c conda-forge tensorflow pandas ... vb.
-
-
-Modeli eğitmek ve art_identifier_model.keras dosyasını oluşturmak için (~2 saat süren işlem):
-
-python train_model.py
-
-
-Eğitim bittikten sonra API sunucusunu başlatın:
-
-python -m uvicorn app:app --reload
-
-
-Sunucu artık http://127.0.0.1:8000 adresinde çalışıyor olacaktır.
-
-2. Frontend (Flutter Uygulaması)
-
-VS Code veya Android Studio'da frontend klasörünü açın.
-
-Paketleri yükleyin:
-
+```bash
+cd frontend
 flutter pub get
-
-
-API Adresini Kontrol Edin:
-lib/main.dart dosyasındaki _apiUrl değişkeninin, API sunucunuzla eşleştiğinden emin olun.
-
-Android Emülatör için: http://10.0.2.2:8000/predict (Varsayılan)
-
-Fiziksel Cihaz için: http://[BILGISAYARINIZIN_IP_ADRESI]:8000/predict
-
-Uygulamayı çalıştırın:
-
 flutter run
+```
+
+Android emülatöründe backend adresi:
+
+```text
+http://10.0.2.2:8000/predict
+```
+
+### Backend
+
+```bash
+cd backend
+python -m uvicorn app:app --reload
+```
+
+Backend'in çalışması için şu dosyaların `backend` klasöründe bulunması gerekir:
+
+```text
+art_identifier_model.keras
+artist_encoder.pkl
+genre_columns.pkl
+artists.csv
+```
+
+---
+
+## Model Notu
+
+Eğitilmiş `art_identifier_model.keras` dosyası büyük boyutu nedeniyle repository'ye eklenmemiştir.
+
+Repository içinde veri hazırlama kodları, EfficientNetB3 eğitim scripti, FastAPI servisi ve Flutter mobil arayüzü bulunmaktadır.
+
+Model yeniden üretilecekse veri seti hazırlanmalı ve sırasıyla şu scriptler çalıştırılmalıdır:
+
+```bash
+python analysis.py
+python dataPreparation.py
+python train_model.py
+```
+
+---
+
+## Sınırlılıklar
+
+- Eğitilmiş model ağırlıkları repository'de bulunmaz.
+- Model olmadan Flutter arayüzü açılır ancak gerçek tahmin sonucu üretilemez.
+- Proje üretim sistemi değil, eğitim ve portföy amaçlı bir prototiptir.
+- Tahmin kalitesi kullanılan veri setine ve yeniden eğitim sürecine bağlıdır.
+
+---
+
+## Amaç
+
+Bu proje, bir görüntü sınıflandırma modelinin mobil uygulama ve API ile nasıl birleştirilebileceğini gösteren sade bir uçtan uca yapay zekâ prototipidir.
